@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Algoritma: Hitung Digit Genap (1 - N)</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        h1, h2 { text-align: center; color: #333; }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        input {
+            padding: 10px;
+            width: 200px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+        }
+        button:hover { background-color: #0056b3; }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid;
+        }
+        .iterative { border-color: #28a745; }
+        .recursive { border-color: #dc3545; }
+
+        #number-preview {
+            background: #eee;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        canvas { margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Analisis Kompleksitas Algoritma</h1>
+    <p style="text-align:center">
+        Menghitung Jumlah Digit Genap dari Bilangan 1 sampai N
+    </p>
+
+    <div class="input-group">
+        <label>Masukkan N:</label>
+        <input type="number" id="digitInput" value="10" min="1">
+        <button onclick="generateNumber()">Generate (1 - N)</button>
+        <button onclick="runAnalysis()">Jalankan Analisis</button>
+    </div>
+
+    <div id="number-preview">Klik Generate terlebih dahulu...</div>
+
+    <div class="results-grid">
+        <div class="card iterative">
+            <h3>Algoritma Iteratif</h3>
+            <p>Jumlah Digit Genap: <b><span id="res-iter-val">-</span></b></p>
+            <p>Waktu Eksekusi: <b><span id="res-iter-time">-</span> ms</b></p>
+        </div>
+        <div class="card recursive">
+            <h3>Algoritma Rekursif</h3>
+            <p>Jumlah Digit Genap: <b><span id="res-rec-val">-</span></b></p>
+            <p>Waktu Eksekusi: <b><span id="res-rec-time">-</span> ms</b></p>
+        </div>
+    </div>
+
+    <canvas id="myChart"></canvas>
+</div>
+
+<script>
+    let currentNumberString = "";
+    let chartInstance = null;
+
+    // Generate string bilangan 1 sampai N
+    function generateNumber() {
+        const n = parseInt(document.getElementById("digitInput").value);
+        if (isNaN(n) || n < 1) {
+            alert("Masukkan bilangan >= 1");
+            return;
+        }
+
+        let result = "";
+        for (let i = 1; i <= n; i++) {
+            result += i.toString();
+        }
+
+        currentNumberString = result;
+
+        const preview = result.length > 200
+            ? result.substring(0, 200) + "... (1 sampai " + n + ")"
+            : result;
+
+        document.getElementById("number-preview").innerText =
+            "Gabungan bilangan 1 sampai " + n + ":\n" + preview;
+
+        resetDisplay();
+    }
+
+    // Algoritma Iteratif
+    function solveIterative(str) {
+        let count = 0;
+        for (let i = 0; i < str.length; i++) {
+            if (parseInt(str[i]) % 2 === 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // Algoritma Rekursif
+    function solveRecursive(str, index) {
+        if (index >= str.length) return 0;
+        const isEven = parseInt(str[index]) % 2 === 0 ? 1 : 0;
+        return isEven + solveRecursive(str, index + 1);
+    }
+
+    function runAnalysis() {
+        if (!currentNumberString) {
+            alert("Generate bilangan terlebih dahulu!");
+            return;
+        }
+
+        // Iteratif
+        const startIter = performance.now();
+        const iterResult = solveIterative(currentNumberString);
+        const endIter = performance.now();
+
+        document.getElementById("res-iter-val").innerText = iterResult;
+        document.getElementById("res-iter-time").innerText =
+            (endIter - startIter).toFixed(4);
+
+        // Rekursif
+        const startRec = performance.now();
+        const recResult = solveRecursive(currentNumberString, 0);
+        const endRec = performance.now();
+
+        document.getElementById("res-rec-val").innerText = recResult;
+        document.getElementById("res-rec-time").innerText =
+            (endRec - startRec).toFixed(4);
+
+        updateChart(currentNumberString.length,
+            endIter - startIter,
+            endRec - startRec);
+    }
+
+    function resetDisplay() {
+        document.getElementById("res-iter-val").innerText = "-";
+        document.getElementById("res-iter-time").innerText = "-";
+        document.getElementById("res-rec-val").innerText = "-";
+        document.getElementById("res-rec-time").innerText = "-";
+    }
+
+    // Chart.js
+    const ctx = document.getElementById("myChart").getContext("2d");
+    chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: "Iteratif (ms)",
+                    data: [],
+                    borderColor: "#28a745",
+                    fill: false
+                },
+                {
+                    label: "Rekursif (ms)",
+                    data: [],
+                    borderColor: "#dc3545",
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { title: { display: true, text: "Jumlah Digit (Gabungan 1-N)" } },
+                y: { title: { display: true, text: "Waktu Eksekusi (ms)" } }
+            }
+        }
+    });
+
+    function updateChart(n, iterTime, recTime) {
+        chartInstance.data.labels.push(n);
+        chartInstance.data.datasets[0].data.push(iterTime);
+        chartInstance.data.datasets[1].data.push(recTime);
+        chartInstance.update();
+    }
+</script>
+
+</body>
+</html>
